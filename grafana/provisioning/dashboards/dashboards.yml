@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: soberania
+    folder: SoberanIA
+    type: file
+    options: {path: /var/lib/grafana/dashboards}

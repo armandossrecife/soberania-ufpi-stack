@@ -1,0 +1,10 @@
+openai
+psycopg[binary]
+pgvector
+numpy
+prometheus-client
+opentelemetry-distro
+opentelemetry-exporter-otlp-proto-grpc
+# propagam o trace do chatbot para o gateway e mostram as consultas ao Postgres
+opentelemetry-instrumentation-httpx
+opentelemetry-instrumentation-psycopg

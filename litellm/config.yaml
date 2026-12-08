@@ -1,0 +1,26 @@
+# LiteLLM: proxy com o mesmo contrato OpenAI, para rotear entre modelos e definir fallbacks.
+# O gateway continua sendo a porta de entrada (chaves, quotas, tokens, auditoria);
+# o LiteLLM fica atrás dele, no lugar do vLLM (./alternar-upstream.sh litellm).
+model_list:
+  - model_name: ufpi-chat                       # principal: vLLM na GPU
+    litellm_params:
+      model: openai/ufpi-chat
+      api_base: http://llm:8000/v1
+      api_key: os.environ/VLLM_API_KEY
+      timeout: 120
+  - model_name: ufpi-chat-cpu                   # reserva: Qwen2.5-1.5B no Ollama, em CPU
+    litellm_params:
+      model: ollama_chat/qwen2.5:1.5b-instruct
+      api_base: http://ollama:11434
+      timeout: 300
+
+router_settings:
+  num_retries: 1
+  timeout: 120
+
+litellm_settings:
+  fallbacks: [{"ufpi-chat": ["ufpi-chat-cpu"]}]  # se o vLLM falhar, responde pelo modelo em CPU
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

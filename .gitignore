@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------
+# soberania-ufpi-stack — arquivos que NÃO devem ir para o GitHub
+# ---------------------------------------------------------------
+
+# Segredos: chaves (vLLM, gateway, LiteLLM) e senhas (Postgres, Redis, Grafana)
+# Versione apenas o modelo .env.exemplo; o preparar-stack.sh gera o resto.
+.env
+.env.*
+!.env.exemplo
+*.bak
+*.bak.*
+
+# Chaves dos clientes do gateway (hashes) e chave do vLLM lida pelo Prometheus
+secrets/*
+!secrets/.gitkeep
+observability/secrets/*
+!observability/secrets/.gitkeep
+
+# Logs de checagem do subir-por-etapas.sh e outros logs
+logs/
+*.log
+
+# Dados do chatbot e adaptadores LoRA (grandes ou institucionais)
+# Para versionar o texto da Resolução 177, apague as duas linhas abaixo.
+chatbot/dados/*
+!chatbot/dados/.gitkeep
+adapters/*
+!adapters/.gitkeep
+
+# Pesos de modelos e caches (ficam em ~/.cache, mas por garantia)
+.cache/
+models/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+
+# Ambientes e artefatos Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Pacotes gerados para distribuição
+*.zip
+*.tar.gz
+
+# Docker Compose: sobrescritas locais
+docker-compose.override.yml
+compose.override.yml
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

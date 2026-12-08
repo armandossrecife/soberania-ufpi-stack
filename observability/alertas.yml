@@ -1,0 +1,45 @@
+# Limiares iniciais (Tabela III do paper); calibre com o tráfego real.
+# Nomes de métricas do vLLM mudam entre versões: os "or" cobrem as duas formas.
+groups:
+- name: llm-slo
+  rules:
+  - alert: TTFTAlto
+    expr: histogram_quantile(0.95, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m]))) > 2
+    for: 10m
+    labels: {severity: warning}
+  - alert: TaxaDeErroAlta
+    expr: sum(rate(gw_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(gw_requests_total[5m])), 1e-9) > 0.02
+    for: 5m
+    labels: {severity: critical}
+  - alert: FilaCrescendo
+    expr: avg_over_time(vllm:num_requests_waiting[5m]) > 10
+    for: 10m
+    labels: {severity: warning}
+  - alert: KVCacheSaturado
+    expr: (vllm:kv_cache_usage_perc or vllm:gpu_cache_usage_perc) > 0.95
+    for: 10m
+    labels: {severity: warning}
+  - alert: ServicoFora
+    expr: up{job=~"vllm|gateway|embed"} == 0
+    for: 2m
+    labels: {severity: critical}
+  - alert: MuitasRespostasSemEvidencia
+    expr: sum(rate(rag_sem_evidencia_total[1h])) / clamp_min(sum(rate(rag_perguntas_total[1h])), 1e-9) > 0.3
+    for: 1h
+    labels: {severity: info}
+- name: gateway
+  rules:
+  - alert: QuotaExcedidaComFrequencia
+    expr: sum by (client) (rate(gw_quota_rejections_total[10m])) * 60 > 5
+    for: 10m
+    labels: {severity: info}
+    annotations: {summary: "Cliente {{ $labels.client }} recebendo muitos 429: rever o limite ou o uso"}
+  - alert: MuitasChavesInvalidas
+    expr: sum(rate(gw_requests_total{status="401"}[5m])) * 60 > 10
+    for: 5m
+    labels: {severity: warning}
+    annotations: {summary: "Mais de 10 tentativas por minuto com chave inválida"}
+  - alert: GatewaySemClientes
+    expr: gw_clients_loaded == 0
+    for: 2m
+    labels: {severity: critical}
