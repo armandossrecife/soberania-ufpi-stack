@@ -78,6 +78,12 @@ docker compose logs -f llm     # logs de um serviço
 docker compose down            # para tudo (volumes de dados são mantidos)
 ```
 
+## Parando todos os serviços
+
+```bash
+docker compose stop
+```
+
 ## Gateway: quem chamou, quanto consumiu e com que resultado
 
 Todo acesso passa pelo gateway (`gateway/main.py`), que preserva o contrato OpenAI e acrescenta quatro funções:
